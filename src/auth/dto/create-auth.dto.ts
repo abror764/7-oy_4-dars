@@ -3,3 +3,13 @@ export class RegisterDto {
     email: string
     password: string
 }
+
+export class LoginDto {
+    email: string
+    password: string
+}
+
+export class VerifyDto {
+    email: string;
+    otp: number;
+}

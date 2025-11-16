@@ -22,6 +22,13 @@ export class Auth extends Model {
     password: string
 
     @Column({
+        type: DataTypes.ENUM("user", "admin", "superadmin"),
+        allowNull: true,
+        defaultValue: "user"
+    })
+    role: string
+
+    @Column({
         type: DataTypes.BOOLEAN,
         defaultValue: false,
         allowNull: true
@@ -37,6 +44,4 @@ export class Auth extends Model {
         type: DataTypes.BIGINT
     })
     otp_time: number
-
-
 }

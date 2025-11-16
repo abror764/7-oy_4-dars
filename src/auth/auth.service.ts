@@ -1,9 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { RegisterDto } from './dto/create-auth.dto';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { LoginDto, RegisterDto, VerifyDto } from './dto/create-auth.dto';
 import { InjectModel } from '@nestjs/sequelize';
 import { Auth } from './entities/auth.entity';
 import * as bcrypt from "bcrypt";
 import * as nodemailer from "nodemailer";
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
@@ -15,7 +16,11 @@ export class AuthService {
     }
   });
 
-  constructor(@InjectModel(Auth) private authModel: typeof Auth) { }
+  constructor(@InjectModel(Auth) private authModel: typeof Auth,
+    private jwtService: JwtService
+  ) { }
+
+  //////////////////////////////////////////////////////////////////register
 
   async register(registerDto: RegisterDto): Promise<{ message: string }> {
     const { username, email, password } = registerDto;
@@ -47,4 +52,48 @@ export class AuthService {
 
     return { message: "Registered please check your email." };
   }
+
+  //////////////////////////////////////////////////////////////////verify 
+
+  async verify(verifyDto: VerifyDto): Promise<{ message: string }> {
+    const { email, otp } = verifyDto;
+
+    const user = await this.authModel.findOne({ where: { email } })
+    if (!user) throw new BadRequestException("User not found")
+
+    const now = Date.now()
+
+    if (user.dataValues.otp_time < now) {
+      throw new UnauthorizedException("otp time expired")
+    }
+
+    if (String(user.dataValues.otp) !== String(otp)) {
+      throw new UnauthorizedException("wrong otp")
+    }
+
+    return { message: "Registered please check your email." }
+  }
+
+
+  //////////////////////////////////////////////////////////////////login
+
+  async login(loginDto: LoginDto): Promise<{ message: string } | { access_token }> {
+    const { email, password } = loginDto;
+
+    const user = await this.authModel.findOne({ where: { email } });
+
+    if (!user) throw new BadRequestException("User not found");
+
+    const isMatch = await bcrypt.compare(password, user.dataValues.password);
+
+    if (isMatch && user.dataValues.isVerified) {
+      const payload = { sub: user.dataValues.id, role: user.dataValues.role };
+      return {
+        access_token: await this.jwtService.signAsync(payload),
+      };
+    } else {
+      throw new UnauthorizedException("wrong pasword")
+    }
+  }
 }
+
