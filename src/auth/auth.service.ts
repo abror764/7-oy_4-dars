@@ -54,7 +54,6 @@ export class AuthService {
   }
 
   //////////////////////////////////////////////////////////////////verify 
-
   async verify(verifyDto: VerifyDto): Promise<{ message: string }> {
     const { email, otp } = verifyDto;
 
@@ -71,8 +70,11 @@ export class AuthService {
       throw new UnauthorizedException("wrong otp")
     }
 
+    await user.update({ isVerified: true, otp: null });
+
     return { message: "Registered please check your email." }
   }
+
 
 
   //////////////////////////////////////////////////////////////////login
@@ -87,12 +89,12 @@ export class AuthService {
     const isMatch = await bcrypt.compare(password, user.dataValues.password);
 
     if (isMatch && user.dataValues.isVerified) {
-      const payload = { sub: user.dataValues.id, role: user.dataValues.role };
+      const payload = { sub: user.id, role: user.dataValues.role };
       return {
         access_token: await this.jwtService.signAsync(payload),
       };
     } else {
-      throw new UnauthorizedException("wrong pasword")
+      throw new UnauthorizedException("wrong pasword or unaccepted user")
     }
   }
 }

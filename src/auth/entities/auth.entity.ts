@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
-import { AllowNull, Column, Model, Table } from "sequelize-typescript";
+import { Column, Model, Table } from "sequelize-typescript";
+import { Role } from "src/shared/constants/role.enum";
 
 @Table({ tableName: 'auth' })
 export class Auth extends Model {
@@ -7,41 +8,41 @@ export class Auth extends Model {
         type: DataTypes.STRING,
         allowNull: false
     })
-    username: string
+    username;
 
     @Column({
         type: DataTypes.STRING,
         allowNull: false
     })
-    email: string
+    email;
 
     @Column({
         type: DataTypes.STRING,
         allowNull: false
     })
-    password: string
+    password;
 
     @Column({
-        type: DataTypes.ENUM("user", "admin", "superadmin"),
+        type: DataTypes.ENUM(...Object.keys(Role)),
         allowNull: true,
-        defaultValue: "user"
+        defaultValue: Role.User
     })
-    role: string
+    role: Role;
 
     @Column({
         type: DataTypes.BOOLEAN,
         defaultValue: false,
         allowNull: true
     })
-    isVerified?: boolean
+    isVerified;
 
     @Column({
         type: DataTypes.INTEGER
     })
-    otp: number
+    otp;
 
     @Column({
         type: DataTypes.BIGINT
     })
-    otp_time: number
+    otp_time;
 }

@@ -5,6 +5,9 @@ import { ProductModule } from './product/product.module';
 import { Product } from './product/entities/product.entity';
 import { AuthModule } from './auth/auth.module';
 import { Auth } from './auth/entities/auth.entity';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthGuard } from './common/guard/auth.guard';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [ConfigModule.forRoot({ envFilePath: ".env", isGlobal: true }),
@@ -20,7 +23,15 @@ import { Auth } from './auth/entities/auth.entity';
     logging: false
   }),
     ProductModule,
-    AuthModule
+    AuthModule,
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: 1000,
+          limit: 3,
+        },
+      ],
+    })
   ],
   controllers: [],
   providers: [],

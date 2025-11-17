@@ -12,11 +12,12 @@ import { jwtConstants } from 'src/shared/constants/auth.constants';
      JwtModule.register({
       global: true,
       secret: jwtConstants.secret,
-      signOptions: { expiresIn: '600s' },
+      signOptions: { expiresIn: '2000s' },
     }),
 ],
   controllers: [AuthController],
   providers: [AuthService],
+  exports:[AuthService]
 })
 
 export class AuthModule { }
